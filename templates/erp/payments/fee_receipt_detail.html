@@ -1,0 +1,46 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Fee Receipt {{ receipt.receipt_number }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <h4 class="fw-bold mb-0">Official Fee Receipt</h4>
+    <div class="d-flex gap-2">
+        <a href="{% url 'payments:fee_receipt_pdf' receipt.pk %}" class="btn btn-sm btn-info">Download PDF</a>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">Print</button>
+        <form method="post">{% csrf_token %}<button name="email_receipt" value="1" class="btn btn-sm btn-outline-primary">Email Receipt</button></form>
+    </div>
+</div>
+<div class="erp-card p-4">
+    <div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+        <div>
+            <h4 class="fw-bold mb-0">{{ site.school_name }}</h4>
+            <small class="text-secondary">{{ site.address }}</small>
+        </div>
+        <div class="text-end">
+            <div class="fw-bold">Receipt #: <code>{{ receipt.receipt_number }}</code></div>
+            <small class="text-secondary">Date: {{ receipt.issued_at|date:"Y-m-d H:i" }}</small>
+        </div>
+    </div>
+    <div class="row mb-3 small">
+        <div class="col-md-6">
+            <div>Student: <strong>{{ receipt.student.user.get_full_name }}</strong> ({{ receipt.student.admission_number }})</div>
+            <div>Class &amp; Section: {{ receipt.student.current_class.name }} - {{ receipt.student.section.name }}</div>
+        </div>
+        <div class="col-md-6 text-md-end">
+            <div>Academic Session: {{ receipt.session.name }}</div>
+            <div>Method: {{ receipt.payment.get_payment_method_display }} | Ref: {{ receipt.payment.gateway_payment_id|default:receipt.payment.payment_reference }}</div>
+        </div>
+    </div>
+    <table class="table table-sm mb-3">
+        <thead><tr><th>Fee Head / Installment</th><th class="text-end">Applied (INR)</th></tr></thead>
+        <tbody>{% for h in receipt.fee_heads_snapshot %}<tr><td>{{ h.fee_head|default:h.title }}</td><td class="text-end">₹{{ h.applied }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <div class="row text-end small">
+        <div class="col-md-6 offset-md-6">
+            <div>Total Assigned: ₹{{ receipt.total_amount }} | Discount: ₹{{ receipt.discount_amount }} | Late Fee: ₹{{ receipt.late_fee_amount }}</div>
+            <div>Previous Balance: ₹{{ receipt.previous_balance }}</div>
+            <div class="fs-5 fw-bold text-success">Amount Paid: ₹{{ receipt.amount_paid }}</div>
+            <div class="fw-bold text-danger">Remaining Balance: ₹{{ receipt.remaining_balance }}</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

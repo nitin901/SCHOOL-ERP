@@ -1,30 +1,68 @@
 {% extends "erp/base_erp.html" %}
-{% block title %}Fees & Payments{% endblock %}
+{% block title %}Fee Management Hub{% endblock %}
 {% block content %}
-<h3 class="fw-bold mb-4">Fee Invoices &amp; Payments</h3>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h3 class="fw-bold mb-0">Advanced Fee Management</h3>
+        <small class="text-secondary">Fee heads, class structures, student ledgers, defaulters &amp; financial reports</small>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'fees:fee_head_list' %}" class="btn btn-sm btn-outline-info">Fee Heads</a>
+        <a href="{% url 'fees:fee_structure_list' %}" class="btn btn-sm btn-primary">Fee Structures</a>
+        <a href="{% url 'fees:discount_list' %}" class="btn btn-sm btn-outline-warning">Discounts &amp; Scholarships</a>
+        <a href="{% url 'fees:defaulter_dashboard' %}" class="btn btn-sm btn-outline-danger">Defaulters</a>
+        <a href="{% url 'fees:fee_reports_hub' %}" class="btn btn-sm btn-outline-success">15 Financial Reports</a>
+    </div>
+</div>
+
+<div class="erp-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Student Fee Ledgers</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle erp-datatable">
+            <thead>
+                <tr><th>Adm No</th><th>Student</th><th>Class</th><th>Session</th><th>Assigned</th><th>Discount</th><th>Late Fee</th><th>Paid</th><th>Outstanding</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for l in ledgers %}
+                <tr>
+                    <td><code>{{ l.student.admission_number }}</code></td>
+                    <td class="fw-semibold">{{ l.student.user.get_full_name }}</td>
+                    <td>{{ l.student.current_class.name }} - {{ l.student.section.name }}</td>
+                    <td>{{ l.session.name }}</td>
+                    <td>₹{{ l.total_assigned }}</td>
+                    <td class="text-info">₹{{ l.total_discount }}</td>
+                    <td class="text-warning">₹{{ l.total_late_fee }}</td>
+                    <td class="text-success">₹{{ l.total_paid }}</td>
+                    <td class="fw-bold text-danger">₹{{ l.outstanding_amount }}</td>
+                    <td class="d-flex gap-1">
+                        <a href="{% url 'fees:student_ledger_detail' l.pk %}" class="btn btn-sm btn-outline-primary">Ledger</a>
+                        {% if l.outstanding_amount > 0 %}
+                        <a href="{% url 'payments:pay_ledger' l.pk %}" class="btn btn-sm btn-success">Collect</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if invoices %}
 <div class="erp-card p-4">
-    <table class="table table-hover erp-datatable">
-        <thead><tr><th>Student</th><th>Installment</th><th>Due Date</th><th>Payable</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead>
+    <h5 class="fw-bold mb-3">Quick Fee Invoices</h5>
+    <table class="table table-sm">
+        <thead><tr><th>Student</th><th>Installment</th><th>Payable</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
             {% for f in invoices %}
             <tr>
-                <td class="fw-semibold">{{ f.student.user.get_full_name }}</td>
-                <td>{{ f.installment_label }}</td>
-                <td>{{ f.due_date }}</td>
-                <td>₹{{ f.net_payable }}</td>
-                <td>₹{{ f.paid_amount }}</td>
-                <td class="fw-bold text-warning">₹{{ f.balance_due }}</td>
+                <td>{{ f.student.user.get_full_name }}</td><td>{{ f.installment_label }}</td>
+                <td>₹{{ f.net_payable }}</td><td>₹{{ f.paid_amount }}</td><td>₹{{ f.balance_due }}</td>
                 <td><span class="badge {% if f.status == 'PAID' %}bg-success{% else %}bg-warning{% endif %}">{{ f.get_status_display }}</span></td>
-                <td>
-                    {% if f.balance_due > 0 %}
-                    <a href="{% url 'payments:pay_fee' f.pk %}" class="btn btn-sm btn-primary">Pay</a>
-                    {% else %}
-                    <span class="text-success small">Settled</span>
-                    {% endif %}
-                </td>
+                <td>{% if f.balance_due > 0 %}<a href="{% url 'payments:pay_fee' f.pk %}" class="btn btn-sm btn-primary">Pay</a>{% else %}<span class="text-success small">Settled</span>{% endif %}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+{% endif %}
 {% endblock %}

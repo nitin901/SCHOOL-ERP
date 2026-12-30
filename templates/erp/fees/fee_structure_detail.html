@@ -1,0 +1,50 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Configure {{ structure.school_class.name }} Fee Structure{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h3 class="fw-bold mb-0">{{ structure.school_class.name }} — {{ structure.session.name }}</h3>
+        <small class="text-secondary">Frequency: {{ structure.get_frequency_display }} • Status: {{ structure.get_status_display }} • Total: <strong>₹{{ structure.total_heads_amount }}</strong></small>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <form method="post" action="{% url 'fees:fee_structure_installments' structure.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-info">Auto-Generate Installments</button></form>
+        <form method="post" action="{% url 'fees:fee_structure_publish' structure.pk %}">{% csrf_token %}<button class="btn btn-sm btn-success">Publish</button></form>
+        <form method="post" action="{% url 'fees:fee_structure_allocate' structure.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary">Allocate to Class Students</button></form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="erp-card p-4 mb-4">
+            <h5 class="fw-bold mb-3">Add Fee Head</h5>
+            <form method="post">{% csrf_token %}{{ item_form.as_p }}<button type="submit" class="btn btn-primary btn-sm">Add / Update Head</button></form>
+        </div>
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Copy to Another Academic Year</h5>
+            <form method="post" action="{% url 'fees:fee_structure_copy' structure.pk %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <select name="target_session" class="form-select form-select-sm" required>
+                    {% for ses in sessions %}<option value="{{ ses.pk }}">{{ ses.name }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-sm btn-outline-warning">Copy as Draft</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="erp-card p-4 mb-4">
+            <h5 class="fw-bold mb-3">Fee Heads Breakdown</h5>
+            <table class="table table-sm">
+                <thead><tr><th>Fee Head</th><th>Code</th><th>Amount</th><th>Optional</th></tr></thead>
+                <tbody>{% for it in items %}<tr><td>{{ it.fee_head.name }}</td><td><code>{{ it.fee_head.code }}</code></td><td class="fw-bold">₹{{ it.amount }}</td><td>{{ it.is_optional }}</td></tr>{% endfor %}</tbody>
+            </table>
+        </div>
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Installment Schedule</h5>
+            <table class="table table-sm">
+                <thead><tr><th>#</th><th>Installment</th><th>Due Date</th><th>Amount</th></tr></thead>
+                <tbody>{% for ins in installments %}<tr><td>{{ ins.installment_number }}</td><td>{{ ins.name }}</td><td>{{ ins.due_date }}</td><td class="fw-bold">₹{{ ins.amount }}</td></tr>{% endfor %}</tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

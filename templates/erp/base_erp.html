@@ -86,6 +86,11 @@
 
             <div class="text-uppercase text-secondary fw-semibold px-2 mt-3 mb-1" style="font-size:0.7rem;">Operations &amp; Finance</div>
             <a href="{% url 'fees:fee_list' %}" class="erp-nav-link"><i data-lucide="credit-card" style="width:17px;"></i> Fees &amp; Payments</a>
+            {% if request.user.is_admin_role or request.user.role == "ACCOUNTANT" %}
+            <a href="{% url 'fees:fee_structure_list' %}" class="erp-nav-link"><i data-lucide="layers" style="width:17px;"></i> Fee Structures</a>
+            <a href="{% url 'fees:defaulter_dashboard' %}" class="erp-nav-link"><i data-lucide="alert-triangle" style="width:17px;"></i> Fee Defaulters</a>
+            <a href="{% url 'fees:fee_reports_hub' %}" class="erp-nav-link"><i data-lucide="bar-chart-3" style="width:17px;"></i> Fee Reports</a>
+            {% endif %}
             <a href="{% url 'library:book_list' %}" class="erp-nav-link"><i data-lucide="library" style="width:17px;"></i> Library</a>
             <a href="{% url 'transport:vehicle_list' %}" class="erp-nav-link"><i data-lucide="bus" style="width:17px;"></i> Transport</a>
             {% if request.user.is_admin_role or request.user.role == "HR_MANAGER" or request.user.role == "ACCOUNTANT" %}

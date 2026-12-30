@@ -11,6 +11,14 @@ class Student(SoftDeleteModel):
         WITHDRAWN = "WITHDRAWN", "Withdrawn"
         ALUMNI = "ALUMNI", "Alumni"
 
+    class StudentCategory(models.TextChoices):
+        GENERAL = "GENERAL", "General"
+        SIBLING = "SIBLING", "Sibling"
+        STAFF_WARD = "STAFF_WARD", "Staff Ward"
+        SCHOLARSHIP = "SCHOLARSHIP", "Scholarship"
+        RTE = "RTE", "RTE / EWS"
+        HOSTEL = "HOSTEL", "Hostel"
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -36,6 +44,12 @@ class Student(SoftDeleteModel):
     address = models.TextField()
     photo = models.ImageField(upload_to="students/photos/%Y/", blank=True, null=True, validators=[validate_image_file])
     admission_date = models.DateField()
+    student_category = models.CharField(
+        max_length=20,
+        choices=StudentCategory.choices,
+        default=StudentCategory.GENERAL,
+        db_index=True,
+    )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE, db_index=True)
 
     class Meta:

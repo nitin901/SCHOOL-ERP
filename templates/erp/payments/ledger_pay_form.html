@@ -1,0 +1,25 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Pay Fee Ledger{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Fee Payment — {{ ledger.student.user.get_full_name }}</h3>
+<div class="erp-card p-4" style="max-width: 620px;">
+    <p>Outstanding Balance: <strong class="text-danger">₹{{ ledger.outstanding_amount }}</strong></p>
+    <form method="post" class="d-flex flex-column gap-3">
+        {% csrf_token %}
+        {% if charge %}<input type="hidden" name="charge_id" value="{{ charge.pk }}"><div class="alert alert-info py-2">Paying for: <strong>{{ charge.title }}</strong></div>{% endif %}
+        <div><label class="form-label small">Amount (INR) — Partial or Full</label><input type="number" step="0.01" name="amount" class="form-control" value="{{ default_amount }}" required></div>
+        <div>
+            <label class="form-label small">Payment Method</label>
+            <select name="payment_method" class="form-select">
+                {% for val, lbl in methods %}
+                    {% if val == "RAZORPAY" or request.user.is_admin_role or request.user.role == "ACCOUNTANT" %}
+                    <option value="{{ val }}">{{ lbl }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+        </div>
+        <div><label class="form-label small">Notes / Reference</label><input type="text" name="notes" class="form-control" placeholder="Cheque no / UTR / remarks"></div>
+        <button type="submit" class="btn btn-primary">Proceed to Payment</button>
+    </form>
+</div>
+{% endblock %}

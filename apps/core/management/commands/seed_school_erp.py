@@ -10,13 +10,25 @@ from apps.admissions.models import AdmissionApplication
 from apps.attendance.models import AttendanceStatus, StaffAttendance, StudentAttendance
 from apps.employees.models import EmployeeProfile
 from apps.examinations.models import Exam, ExamMark, ExamResult, ExamSchedule, GradeScale
-from apps.fees.models import FeeCategory, FeeDiscount, FeeStructure, StudentFee
+from apps.fees.models import (
+    FeeCategory,
+    FeeDiscount,
+    FeeGroup,
+    FeeHead,
+    FeeStructure,
+    FeeStructureItem,
+    LateFeeRule,
+    StudentDiscount,
+    StudentFee,
+)
+from apps.fees.services import allocate_fee_structure_to_student, approve_student_discount, generate_installments_for_structure
 from apps.homework.models import Assignment, Homework, StudyMaterial
 from apps.inventory.models import InventoryCategory, InventoryItem, PurchaseRecord, Vendor
 from apps.library.models import Book, BookCategory, BookIssue
 from apps.notifications.models import Announcement, Circular, Notification
 from apps.parents.models import ParentProfile
-from apps.payments.models import PaymentTransaction
+from apps.payments.models import FeePayment, PaymentTransaction
+from apps.payments.services import confirm_fee_payment
 from apps.payroll.models import PayrollRecord, SalaryStructure
 from apps.students.models import Student
 from apps.teachers.models import Department, SubjectAllocation, TeacherProfile
@@ -99,6 +111,13 @@ class Command(BaseCommand):
             name="2026-2027",
             defaults={"start_date": date(2026, 4, 1), "end_date": date(2027, 3, 31), "is_current": True},
         )
+
+        # Pre-primary classes (Nursery, LKG, UKG) + Classes 1-12
+        for order_idx, pre_name in [(0, "Nursery"), (0, "LKG"), (0, "UKG")]:
+            SchoolClass.objects.get_or_create(
+                name=pre_name,
+                defaults={"numeric_order": order_idx, "description": f"Early years curriculum for {pre_name}."},
+            )
 
         classes = []
         for idx in range(1, 13):
@@ -351,12 +370,77 @@ class Command(BaseCommand):
             defaults={"total_marks_obtained": Decimal("91.00"), "total_max_marks": Decimal("100.00"), "percentage": Decimal("91.00"), "grade": "A+", "rank": 1, "is_passed": True},
         )
 
-        # 8. Fees & Payments
+        # 8. Advanced Fee Heads, Structures, Installments, Ledgers & Payments
+        fee_heads_spec = [
+            ("Admission Fee", "ADM", FeeHead.HeadType.ADMISSION),
+            ("Registration Fee", "REG", FeeHead.HeadType.REGISTRATION),
+            ("Tuition Fee", "TUI", FeeHead.HeadType.TUITION),
+            ("Annual Charges", "ANN", FeeHead.HeadType.ANNUAL),
+            ("Development Fee", "DEV", FeeHead.HeadType.DEVELOPMENT),
+            ("Examination Fee", "EXM", FeeHead.HeadType.EXAMINATION),
+            ("Computer Fee", "CMP", FeeHead.HeadType.COMPUTER),
+            ("Laboratory Fee", "LAB", FeeHead.HeadType.LABORATORY),
+            ("Library Fee", "LIB", FeeHead.HeadType.LIBRARY),
+            ("Sports Fee", "SPT", FeeHead.HeadType.SPORTS),
+            ("Transport Fee", "TRN", FeeHead.HeadType.TRANSPORT),
+            ("Hostel Fee", "HST", FeeHead.HeadType.HOSTEL),
+            ("Smart Class Fee", "SMC", FeeHead.HeadType.SMART_CLASS),
+            ("Activity Fee", "ACT", FeeHead.HeadType.ACTIVITY),
+            ("Miscellaneous Fee", "MSC", FeeHead.HeadType.MISCELLANEOUS),
+        ]
+        heads_map = {}
+        for h_name, h_code, h_type in fee_heads_spec:
+            fh, _ = FeeHead.objects.get_or_create(code=h_code, defaults={"name": h_name, "head_type": h_type})
+            heads_map[h_code] = fh
+
+        day_group, _ = FeeGroup.objects.get_or_create(code="DAY", defaults={"name": "Day Scholar"})
+        late_rule, _ = LateFeeRule.objects.get_or_create(
+            name="Standard Daily Late Fee",
+            defaults={"rule_type": LateFeeRule.RuleType.DAILY, "amount": Decimal("50.00"), "grace_period_days": 5, "max_late_fee": Decimal("1000.00")},
+        )
+
         cat_tuition, _ = FeeCategory.objects.get_or_create(name="Tuition Fee", defaults={"category_type": FeeCategory.CategoryType.TUITION})
         fs, _ = FeeStructure.objects.get_or_create(
             session=session, school_class=grade_10, category=cat_tuition, frequency="QUARTERLY",
-            defaults={"amount": Decimal("24500.00"), "late_fee_per_day": Decimal("50.00")},
+            defaults={
+                "name": "Class 10 Standard Quarterly Plan",
+                "fee_group": day_group,
+                "late_fee_rule": late_rule,
+                "amount": Decimal("98000.00"),
+                "late_fee_per_day": Decimal("50.00"),
+                "applicable_from": date(2026, 4, 1),
+                "applicable_to": date(2027, 3, 31),
+                "status": FeeStructure.Status.ACTIVE,
+                "is_published": True,
+            },
         )
+        for code, amt in [("TUI", "72000.00"), ("CMP", "8000.00"), ("LAB", "6000.00"), ("ANN", "12000.00")]:
+            FeeStructureItem.objects.get_or_create(fee_structure=fs, fee_head=heads_map[code], defaults={"amount": Decimal(amt)})
+        fs.recalculate_total()
+        if not fs.installments.exists():
+            generate_installments_for_structure(fs, base_date=date(2026, 4, 10))
+
+        ledger1 = allocate_fee_structure_to_student(student1, fs, user=role_users[UserRole.ACCOUNTANT])
+        if not ledger1.payments.exists():
+            first_charge = ledger1.charges.first()
+            fp = FeePayment.objects.create(
+                student=student1,
+                ledger=ledger1,
+                charge=first_charge,
+                amount=first_charge.amount if first_charge else Decimal("24500.00"),
+                payment_method=FeePayment.Method.RAZORPAY,
+                gateway_order_id="order_demo_seed_001",
+                gateway_payment_id="pay_demo_seed_001",
+            )
+            confirm_fee_payment(fp.pk, collected_by=role_users[UserRole.ACCOUNTANT])
+
+        disc_s1, d_created = StudentDiscount.objects.get_or_create(
+            student=student1, session=session, category=StudentDiscount.Category.MERIT,
+            defaults={"discount_type": "PERCENT", "value": Decimal("10.00"), "reason": "Top rank in Grade 9"},
+        )
+        if d_created:
+            approve_student_discount(disc_s1, role_users[UserRole.PRINCIPAL])
+
         FeeDiscount.objects.get_or_create(name="Academic Merit Scholarship", defaults={"discount_type": "PERCENT", "value": Decimal("15.00"), "is_scholarship": True})
 
         inv_paid, _ = StudentFee.objects.get_or_create(

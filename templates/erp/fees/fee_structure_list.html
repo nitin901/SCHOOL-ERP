@@ -1,0 +1,31 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Class-Wise Fee Structures{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Fee Structure Configuration</h3>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Create Fee Structure</h5>
+            <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" class="btn btn-primary w-100">Create &amp; Configure Heads</button></form>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="erp-card p-4">
+            <table class="table table-hover erp-datatable">
+                <thead><tr><th>Session</th><th>Class</th><th>Category</th><th>Frequency</th><th>Total</th><th>Status</th><th>Manage</th></tr></thead>
+                <tbody>
+                    {% for s in structures %}
+                    <tr>
+                        <td>{{ s.session.name }}</td><td class="fw-semibold">{{ s.school_class.name }}</td>
+                        <td>{{ s.student_category }}</td><td>{{ s.get_frequency_display }}</td>
+                        <td class="fw-bold text-warning">₹{{ s.total_heads_amount }}</td>
+                        <td><span class="badge {% if s.status == 'ACTIVE' %}bg-success{% else %}bg-warning{% endif %}">{{ s.get_status_display }}</span></td>
+                        <td><a href="{% url 'fees:fee_structure_detail' s.pk %}" class="btn btn-sm btn-outline-primary">Configure</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

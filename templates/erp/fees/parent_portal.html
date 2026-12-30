@@ -1,0 +1,60 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Parent & Student Fee Portal{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Fee Portal &amp; Payment History</h3>
+{% for l in ledgers %}
+<div class="erp-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="fw-bold mb-0">{{ l.student.user.get_full_name }} ({{ l.student.admission_number }})</h5>
+            <small class="text-secondary">Class {{ l.student.current_class.name }} - {{ l.student.section.name }} • Session {{ l.session.name }}</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'fees:student_ledger_detail' l.pk %}" class="btn btn-sm btn-outline-info">Printable Statement</a>
+            {% if l.outstanding_amount > 0 %}
+            <a href="{% url 'payments:pay_ledger' l.pk %}" class="btn btn-sm btn-primary">Pay Online (₹{{ l.outstanding_amount }})</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="row g-2 mb-3 small">
+        <div class="col-6 col-md-3"><div class="p-2 border rounded">Assigned: <strong>₹{{ l.total_assigned }}</strong></div></div>
+        <div class="col-6 col-md-3"><div class="p-2 border rounded">Discounts: <strong class="text-info">₹{{ l.total_discount }}</strong></div></div>
+        <div class="col-6 col-md-3"><div class="p-2 border rounded">Paid: <strong class="text-success">₹{{ l.total_paid }}</strong></div></div>
+        <div class="col-6 col-md-3"><div class="p-2 border rounded">Outstanding: <strong class="text-danger">₹{{ l.outstanding_amount }}</strong></div></div>
+    </div>
+    <table class="table table-sm">
+        <thead><tr><th>Installment / Charge</th><th>Due Date</th><th>Amount</th><th>Discount</th><th>Late Fee</th><th>Paid</th><th>Balance</th><th>Status</th><th>Pay</th></tr></thead>
+        <tbody>
+            {% for c in l.charges.all %}
+            <tr>
+                <td>{{ c.title }}</td><td>{{ c.due_date }}</td><td>₹{{ c.amount }}</td><td>₹{{ c.discount_amount }}</td>
+                <td>₹{{ c.effective_late_fee }}</td><td>₹{{ c.paid_amount }}</td><td class="fw-bold">₹{{ c.balance_due }}</td>
+                <td><span class="badge bg-secondary">{{ c.get_status_display }}</span></td>
+                <td>{% if c.balance_due > 0 %}<a href="{% url 'payments:pay_ledger' l.pk %}?charge={{ c.pk }}" class="btn btn-sm btn-primary">Pay</a>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endfor %}
+
+<div class="erp-card p-4">
+    <h5 class="fw-bold mb-3">Download Official Receipts</h5>
+    <table class="table table-sm">
+        <thead><tr><th>Receipt No</th><th>Student</th><th>Amount Paid</th><th>Method</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for r in receipts %}
+            <tr>
+                <td><code>{{ r.receipt_number }}</code></td><td>{{ r.student.user.get_full_name }}</td>
+                <td class="fw-bold text-success">₹{{ r.amount_paid }}</td><td>{{ r.payment.get_payment_method_display }}</td>
+                <td>{{ r.issued_at|date:"Y-m-d" }}</td>
+                <td class="d-flex gap-1">
+                    <a href="{% url 'payments:fee_receipt_detail' r.pk %}" class="btn btn-sm btn-outline-primary">View / Email</a>
+                    <a href="{% url 'payments:fee_receipt_pdf' r.pk %}" class="btn btn-sm btn-outline-info">PDF</a>
+                </td>
+            </tr>
+            {% empty %}<tr><td colspan="6" class="text-secondary">No receipts yet.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

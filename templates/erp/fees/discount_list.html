@@ -1,0 +1,51 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Discounts & Scholarships{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Discounts &amp; Scholarships (Approval Workflow)</h3>
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Request Student Discount</h5>
+            <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ disc_form.as_p }}<button type="submit" name="submit_discount" class="btn btn-primary btn-sm">Submit Discount</button></form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Nominate Scholarship</h5>
+            <form method="post">{% csrf_token %}{{ sch_form.as_p }}<button type="submit" name="submit_scholarship" class="btn btn-warning btn-sm">Submit Scholarship</button></form>
+        </div>
+    </div>
+</div>
+<div class="erp-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Student Discounts</h5>
+    <table class="table table-sm">
+        <thead><tr><th>Student</th><th>Category</th><th>Value</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for d in discounts %}
+            <tr>
+                <td>{{ d.student.user.get_full_name }}</td><td>{{ d.get_category_display }}</td>
+                <td>{{ d.value }}{% if d.discount_type == 'PERCENT' %}%{% else %} INR{% endif %}</td><td>{{ d.reason|truncatewords:8 }}</td>
+                <td><span class="badge {% if d.status == 'APPROVED' %}bg-success{% else %}bg-warning{% endif %}">{{ d.get_status_display }}</span></td>
+                <td>{% if d.status == 'PENDING' %}<form method="post" action="{% url 'fees:approve_discount' d.pk %}">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="erp-card p-4">
+    <h5 class="fw-bold mb-3">Scholarships</h5>
+    <table class="table table-sm">
+        <thead><tr><th>Name</th><th>Student</th><th>Value</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for s in scholarships %}
+            <tr>
+                <td>{{ s.name }}</td><td>{{ s.student.user.get_full_name }}</td>
+                <td>{{ s.value }}{% if s.is_percentage %}%{% else %} INR{% endif %}</td>
+                <td><span class="badge {% if s.status == 'APPROVED' %}bg-success{% else %}bg-warning{% endif %}">{{ s.get_status_display }}</span></td>
+                <td>{% if s.status == 'PENDING' %}<form method="post" action="{% url 'fees:approve_scholarship' s.pk %}">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
