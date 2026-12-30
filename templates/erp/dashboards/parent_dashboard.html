@@ -1,0 +1,34 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Parent Portal{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Parent Portal</h3>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">My Children</h5>
+            {% for c in children %}
+            <div class="p-3 border border-secondary border-opacity-25 rounded mb-2">
+                <strong>{{ c.user.get_full_name }}</strong> ({{ c.admission_number }})
+                <div class="small text-secondary">{{ c.current_class.name }} - {{ c.section.name }}</div>
+            </div>
+            {% empty %}<p class="text-secondary">No linked students found.</p>{% endfor %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Fee Invoices</h5>
+            {% for f in fees %}
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary border-opacity-25">
+                <div><strong>{{ f.installment_label }}</strong> <span class="small text-secondary">({{ f.status }})</span></div>
+                <div class="d-flex align-items-center gap-2">
+                    <span>₹{{ f.balance_due }}</span>
+                    {% if f.balance_due > 0 %}
+                    <a href="{% url 'payments:pay_fee' f.pk %}" class="btn btn-sm btn-primary">Pay Online</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

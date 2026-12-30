@@ -1,0 +1,239 @@
+/* ==========================================================================
+   Aurelia International Academy — Premium Design System
+   Inspired by Animmaster Lib, Skiper UI & Vengeance UI (Pure HTML/CSS/GSAP/Three.js)
+   ========================================================================== */
+
+:root {
+    --bg-obsidian: #060913;
+    --bg-surface: #0d1324;
+    --bg-card: rgba(17, 25, 46, 0.72);
+    --border-glass: rgba(255, 255, 255, 0.1);
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-gold: #f59e0b;
+    --accent-indigo: #6366f1;
+    --accent-cyan: #06b6d4;
+    --gradient-aurora: linear-gradient(135deg, #6366f1 0%, #06b6d4 50%, #f59e0b 100%);
+}
+
+html {
+    scroll-behavior: auto;
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Preloader */
+#site-preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--bg-obsidian);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+#site-preloader.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.preloader-ring {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 3px solid rgba(99, 102, 241, 0.2);
+    border-top-color: var(--accent-gold);
+    border-right-color: var(--accent-cyan);
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Interactive Cursor Spotlight */
+.cursor-spotlight {
+    position: fixed;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, rgba(6, 182, 212, 0.05) 45%, transparent 70%);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    transition: opacity 0.3s ease;
+}
+
+/* Glassmorphic Navigation */
+.premium-nav {
+    background: rgba(6, 9, 19, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border-glass);
+    transition: all 0.35s ease;
+}
+.premium-nav.scrolled {
+    background: rgba(6, 9, 19, 0.92);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Hero Section */
+.hero-section {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 90px;
+    overflow: hidden;
+}
+#hero-three-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+.hero-grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+    z-index: 1;
+}
+
+/* Typography & Gradient Text */
+.text-aurora {
+    background: var(--gradient-aurora);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Spotlight & Glass Cards (Vengeance/Skiper inspired) */
+.spotlight-card {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    backdrop-filter: blur(14px);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.spotlight-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(350px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(99, 102, 241, 0.18), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+}
+.spotlight-card:hover::before {
+    opacity: 1;
+}
+.spotlight-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(99, 102, 241, 0.45);
+    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* Magnetic Liquid Button */
+.btn-magnetic {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1.85rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    overflow: hidden;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    text-decoration: none;
+}
+.btn-magnetic::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.55s ease;
+}
+.btn-magnetic:hover::after {
+    transform: translateX(100%);
+}
+.btn-magnetic:hover {
+    color: #fff;
+    box-shadow: 0 12px 32px rgba(99, 102, 241, 0.45);
+}
+
+.btn-outline-glass {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.75rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+.btn-outline-glass:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--accent-gold);
+    color: #fff;
+}
+
+/* Section Badges */
+.section-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    background: rgba(6, 182, 212, 0.12);
+    border: 1px solid rgba(6, 182, 212, 0.28);
+}
+
+/* Image reveal */
+.img-reveal {
+    overflow: hidden;
+    border-radius: 1rem;
+}
+.img-reveal img {
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.img-reveal:hover img {
+    transform: scale(1.06);
+}
+
+/* Mobile & Reduced Motion Optimization */
+@media (prefers-reduced-motion: reduce) {
+    .cursor-spotlight, #hero-three-canvas { display: none !important; }
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+@media (max-width: 768px) {
+    .cursor-spotlight { display: none; }
+}

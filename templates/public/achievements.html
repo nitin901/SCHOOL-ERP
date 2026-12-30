@@ -1,0 +1,21 @@
+{% extends "public/base_public.html" %}
+{% block title %}Achievements | {{ site_settings.school_name }}{% endblock %}
+{% block content %}
+<section class="py-5" style="padding-top: 120px !important;">
+    <div class="container">
+        <span class="section-pill mb-3">Honors &amp; Awards</span>
+        <h1 class="display-5 fw-bold text-white mb-4">Institutional Achievements</h1>
+        <div class="row g-4">
+            {% for a in achievements %}
+            <div class="col-md-6">
+                <div class="spotlight-card p-4 h-100">
+                    <span class="badge bg-success bg-opacity-25 text-success mb-2">{{ a.year }} • {{ a.category }}</span>
+                    <h4 class="fw-bold text-white">{{ a.title }}</h4>
+                    <p class="text-secondary mb-0">{{ a.description }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

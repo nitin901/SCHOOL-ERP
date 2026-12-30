@@ -1,0 +1,199 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ERP Portal | {{ site_settings.school_name|default:"Aurelia ERP" }}{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .erp-sidebar {
+            width: 265px;
+            min-height: 100vh;
+            background: var(--bs-tertiary-bg);
+            border-right: 1px solid var(--bs-border-color);
+            transition: transform 0.25s ease;
+        }
+        .erp-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.6rem 0.9rem;
+            border-radius: 0.6rem;
+            color: var(--bs-body-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
+        }
+        .erp-nav-link:hover, .erp-nav-link.active {
+            background: rgba(99, 102, 241, 0.16);
+            color: #818cf8;
+        }
+        .erp-card {
+            background: var(--bs-tertiary-bg);
+            border: 1px solid var(--bs-border-color);
+            border-radius: 1rem;
+        }
+        @media (max-width: 991.98px) {
+            .erp-sidebar { position: fixed; z-index: 1045; transform: translateX(-100%); }
+            .erp-sidebar.show { transform: translateX(0); }
+        }
+        @media print {
+            .erp-sidebar, .erp-topbar, .no-print { display: none !important; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="d-flex">
+    <!-- Sidebar -->
+    <aside class="erp-sidebar p-3 d-flex flex-column flex-shrink-0" id="erpSidebar">
+        <a href="{% url 'accounts:dashboard_redirect' %}" class="d-flex align-items-center gap-2 text-decoration-none mb-4 px-2">
+            <span class="rounded-3 bg-primary bg-opacity-25 p-2 text-primary">
+                <i data-lucide="graduation-cap" style="width:20px;height:20px;"></i>
+            </span>
+            <div>
+                <div class="fw-bold text-body">{{ site_settings.school_name|default:"Aurelia ERP"|truncatechars:20 }}</div>
+                <small class="text-secondary">{{ request.user.get_role_display }}</small>
+            </div>
+        </a>
+
+        <nav class="d-flex flex-column gap-1 flex-fill overflow-auto">
+            <a href="{% url 'accounts:dashboard_redirect' %}" class="erp-nav-link"><i data-lucide="layout-dashboard" style="width:17px;"></i> Dashboard</a>
+
+            {% if request.user.is_admin_role %}
+            <div class="text-uppercase text-secondary fw-semibold px-2 mt-3 mb-1" style="font-size:0.7rem;">Administration</div>
+            <a href="{% url 'accounts:user_list' %}" class="erp-nav-link"><i data-lucide="users" style="width:17px;"></i> Users &amp; Roles</a>
+            <a href="{% url 'accounts:login_history' %}" class="erp-nav-link"><i data-lucide="shield-alert" style="width:17px;"></i> Login &amp; Security</a>
+            <a href="{% url 'reports:cms_dashboard' %}" class="erp-nav-link"><i data-lucide="globe" style="width:17px;"></i> Website CMS</a>
+            <a href="{% url 'admissions:application_list' %}" class="erp-nav-link"><i data-lucide="file-plus" style="width:17px;"></i> Admissions</a>
+            {% endif %}
+
+            <div class="text-uppercase text-secondary fw-semibold px-2 mt-3 mb-1" style="font-size:0.7rem;">Academics &amp; People</div>
+            {% if request.user.role != "STUDENT" and request.user.role != "PARENT" %}
+            <a href="{% url 'students:student_list' %}" class="erp-nav-link"><i data-lucide="user-check" style="width:17px;"></i> Students</a>
+            <a href="{% url 'teachers:teacher_list' %}" class="erp-nav-link"><i data-lucide="book-open" style="width:17px;"></i> Teachers</a>
+            {% endif %}
+            <a href="{% url 'academics:session_overview' %}" class="erp-nav-link"><i data-lucide="layers" style="width:17px;"></i> Academics &amp; Syllabus</a>
+            <a href="{% url 'attendance:attendance_overview' %}" class="erp-nav-link"><i data-lucide="calendar-check" style="width:17px;"></i> Attendance</a>
+            <a href="{% url 'timetable:timetable_view' %}" class="erp-nav-link"><i data-lucide="clock" style="width:17px;"></i> Timetable</a>
+            <a href="{% url 'homework:homework_list' %}" class="erp-nav-link"><i data-lucide="clipboard-list" style="width:17px;"></i> Homework &amp; Tasks</a>
+            <a href="{% url 'examinations:exam_list' %}" class="erp-nav-link"><i data-lucide="award" style="width:17px;"></i> Examinations</a>
+
+            <div class="text-uppercase text-secondary fw-semibold px-2 mt-3 mb-1" style="font-size:0.7rem;">Operations &amp; Finance</div>
+            <a href="{% url 'fees:fee_list' %}" class="erp-nav-link"><i data-lucide="credit-card" style="width:17px;"></i> Fees &amp; Payments</a>
+            <a href="{% url 'library:book_list' %}" class="erp-nav-link"><i data-lucide="library" style="width:17px;"></i> Library</a>
+            <a href="{% url 'transport:vehicle_list' %}" class="erp-nav-link"><i data-lucide="bus" style="width:17px;"></i> Transport</a>
+            {% if request.user.is_admin_role or request.user.role == "HR_MANAGER" or request.user.role == "ACCOUNTANT" %}
+            <a href="{% url 'payroll:payroll_list' %}" class="erp-nav-link"><i data-lucide="banknote" style="width:17px;"></i> HR &amp; Payroll</a>
+            <a href="{% url 'inventory:item_list' %}" class="erp-nav-link"><i data-lucide="package" style="width:17px;"></i> Inventory</a>
+            {% endif %}
+            <a href="{% url 'notifications:announcement_list' %}" class="erp-nav-link"><i data-lucide="bell" style="width:17px;"></i> Announcements</a>
+            <a href="{% url 'accounts:profile' %}" class="erp-nav-link"><i data-lucide="user-circle" style="width:17px;"></i> My Profile</a>
+        </nav>
+
+        <div class="pt-3 border-top border-secondary border-opacity-25 mt-3">
+            <a href="{% url 'website_cms:home' %}" class="erp-nav-link"><i data-lucide="external-link" style="width:17px;"></i> Public Website</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-fill d-flex flex-column min-vh-100">
+        <!-- Topbar -->
+        <header class="erp-topbar border-bottom border-secondary border-opacity-25 px-4 py-2 d-flex align-items-center justify-content-between bg-body-tertiary">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="document.getElementById('erpSidebar').classList.toggle('show')">
+                    <i data-lucide="menu" style="width:18px;"></i>
+                </button>
+                <form action="{% url 'reports:global_search' %}" method="get" class="d-none d-md-flex">
+                    <div class="input-group input-group-sm" style="width: 280px;">
+                        <input type="text" name="q" class="form-control" placeholder="Search students, books, invoices..." value="{{ request.GET.q|default:'' }}">
+                        <button class="btn btn-outline-secondary" type="submit"><i data-lucide="search" style="width:14px;"></i></button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-outline-secondary" id="themeToggleBtn" title="Toggle Dark/Light Mode">
+                    <i data-lucide="sun-moon" style="width:16px;"></i>
+                </button>
+
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary position-relative" data-bs-toggle="dropdown">
+                        <i data-lucide="bell" style="width:16px;"></i>
+                        {% if unread_notifications_count %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow" style="min-width: 280px;">
+                        <li class="dropdown-header fw-semibold">Notifications</li>
+                        {% for n in recent_notifications %}
+                        <li><a class="dropdown-item small text-wrap" href="{{ n.link_url|default:'#' }}"><strong>{{ n.title }}</strong><br><span class="text-secondary">{{ n.message|truncatewords:10 }}</span></a></li>
+                        {% empty %}
+                        <li><span class="dropdown-item small text-secondary">No unread notifications.</span></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-primary dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+                        <span>{{ request.user.get_full_name }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">Profile &amp; 2FA</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="{% url 'accounts:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger">Sign Out</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-4 flex-fill">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block breadcrumb %}{% endblock %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://unpkg.com/htmx.org@2.0.3"></script>
+<script>
+    lucide.createIcons();
+    const savedTheme = localStorage.getItem('erpTheme') || 'dark';
+    document.documentElement.setAttribute('data-bs-theme', savedTheme);
+    document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-bs-theme', next);
+        localStorage.setItem('erpTheme', next);
+    });
+    $(document).ready(() => {
+        $('.erp-datatable').DataTable({ pageLength: 15, order: [] });
+    });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

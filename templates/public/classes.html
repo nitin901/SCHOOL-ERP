@@ -1,0 +1,21 @@
+{% extends "public/base_public.html" %}
+{% block title %}Classes | {{ site_settings.school_name }}{% endblock %}
+{% block content %}
+<section class="py-5" style="padding-top: 120px !important;">
+    <div class="container">
+        <span class="section-pill mb-3">Grades K-12</span>
+        <h1 class="display-5 fw-bold text-white mb-4">Academic Classes</h1>
+        <div class="row g-3">
+            {% for cls in classes %}
+            <div class="col-md-4">
+                <div class="spotlight-card p-4 h-100">
+                    <h5 class="fw-bold text-white">{{ cls.name }}</h5>
+                    <p class="small text-secondary mb-2">{{ cls.description|default:"Balanced academic & co-curricular program." }}</p>
+                    <div class="small text-info">Sections: {% for sec in cls.sections.all %}{{ sec.name }}{% if not forloop.last %}, {% endif %}{% empty %}Open{% endfor %}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

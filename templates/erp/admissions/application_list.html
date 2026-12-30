@@ -1,0 +1,31 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Admissions{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Admission Applications</h3>
+<div class="erp-card p-4">
+    <table class="table table-hover erp-datatable">
+        <thead><tr><th>App No</th><th>Applicant</th><th>Applying Class</th><th>Parent</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for a in applications %}
+            <tr>
+                <td><code>{{ a.application_number }}</code></td>
+                <td>{{ a.student_first_name }} {{ a.student_last_name }}</td>
+                <td>{{ a.applying_for_class.name }}</td>
+                <td>{{ a.parent_name }} ({{ a.parent_phone }})</td>
+                <td><span class="badge bg-info">{{ a.get_status_display }}</span></td>
+                <td>
+                    {% if not a.enrolled_student %}
+                    <form method="post" action="{% url 'admissions:enroll_application' a.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-success">Enroll Student</button>
+                    </form>
+                    {% else %}
+                    <span class="text-success small fw-semibold">Enrolled ({{ a.enrolled_student.admission_number }})</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

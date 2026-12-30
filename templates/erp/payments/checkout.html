@@ -1,0 +1,56 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Fee Checkout{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Fee Payment Checkout</h3>
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Razorpay Online Payment</h5>
+            <p>Student: <strong>{{ fee.student.user.get_full_name }}</strong></p>
+            <p>Invoice: <strong>{{ fee.installment_label }}</strong></p>
+            <p class="fs-4 fw-bold text-warning">Amount: ₹{{ fee.balance_due }}</p>
+            <button id="rzp-pay-btn" class="btn btn-primary">Pay Securely with Razorpay</button>
+            <form id="rzp-verify-form" method="post" action="{% url 'payments:verify_payment' %}" class="d-none">
+                {% csrf_token %}
+                <input type="hidden" name="razorpay_order_id" id="rzp_order_id" value="{{ order.id }}">
+                <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id">
+                <input type="hidden" name="razorpay_signature" id="rzp_signature">
+            </form>
+        </div>
+    </div>
+    {% if request.user.is_admin_role or request.user.role == "ACCOUNTANT" %}
+    <div class="col-md-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Record Offline Payment</h5>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3"><label class="form-label">Amount (INR)</label><input type="number" step="0.01" name="amount" class="form-control" value="{{ fee.balance_due }}" required></div>
+                <div class="mb-3"><label class="form-label">Method</label><select name="payment_method" class="form-select"><option value="CASH">Cash</option><option value="BANK_TRANSFER">Bank Transfer / NEFT</option><option value="CHEQUE">Cheque</option><option value="UPI">UPI</option></select></div>
+                <button type="submit" class="btn btn-success">Record Offline Receipt</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById('rzp-pay-btn')?.addEventListener('click', function() {
+    var options = {
+        key: "{{ razorpay_key_id }}",
+        amount: "{{ order.amount }}",
+        currency: "INR",
+        name: "Aurelia International Academy",
+        description: "{{ fee.installment_label }}",
+        order_id: "{{ order.id }}",
+        handler: function (response) {
+            document.getElementById('rzp_payment_id').value = response.razorpay_payment_id;
+            document.getElementById('rzp_signature').value = response.razorpay_signature;
+            document.getElementById('rzp-verify-form').submit();
+        }
+    };
+    if (window.Razorpay) { new Razorpay(options).open(); }
+});
+</script>
+{% endblock %}

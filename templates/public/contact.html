@@ -1,0 +1,31 @@
+{% extends "public/base_public.html" %}
+{% block title %}Contact Us | {{ site_settings.school_name }}{% endblock %}
+{% block content %}
+<section class="py-5" style="padding-top: 120px !important;">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="spotlight-card p-4 h-100">
+                    <span class="section-pill mb-3">Get in Touch</span>
+                    <h2 class="fw-bold text-white mb-3">Contact Admissions &amp; Administration</h2>
+                    <p class="text-secondary">{{ site_settings.address }}</p>
+                    <p class="text-info mb-1">Phone: {{ site_settings.phone }}</p>
+                    <p class="text-info">Email: {{ site_settings.email }}</p>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="spotlight-card p-4">
+                    <form method="post" class="row g-3">
+                        {% csrf_token %}
+                        <div class="col-md-6">{{ form.name }}</div>
+                        <div class="col-md-6">{{ form.email }}</div>
+                        <div class="col-12">{{ form.subject }}</div>
+                        <div class="col-12">{{ form.message }}</div>
+                        <div class="col-12"><button type="submit" class="btn-magnetic">Send Message</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

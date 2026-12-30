@@ -1,0 +1,31 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Student Portal{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Student Portal</h3>
+{% if student %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="erp-card p-3"><small class="text-secondary">Class &amp; Section</small><h4 class="fw-bold">{{ student.current_class.name }} - {{ student.section.name }}</h4></div></div>
+    <div class="col-md-4"><div class="erp-card p-3"><small class="text-secondary">Attendance</small><h4 class="fw-bold text-success">{{ att_pct }}%</h4></div></div>
+    <div class="col-md-4"><div class="erp-card p-3"><small class="text-secondary">Admission No</small><h4 class="fw-bold text-info">{{ student.admission_number }}</h4></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Homework &amp; Study Materials</h5>
+            {% for hw in homeworks %}<div class="mb-2"><strong>{{ hw.title }}</strong> <small class="text-warning">(Due {{ hw.due_date }})</small></div>{% endfor %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Examination Results</h5>
+            {% for r in results %}
+            <div class="d-flex justify-content-between py-2 border-bottom border-secondary border-opacity-25">
+                <span>{{ r.exam.name }} — <strong>{{ r.percentage }}% ({{ r.grade }})</strong></span>
+                <a href="{% url 'examinations:report_card_pdf' r.exam.pk student.pk %}" class="btn btn-sm btn-outline-info">Report Card PDF</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

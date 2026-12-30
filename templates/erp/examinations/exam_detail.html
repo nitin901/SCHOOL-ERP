@@ -1,0 +1,42 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">{{ exam.name }}</h3>
+    {% if request.user.is_admin_role or request.user.role == "EXAM_CONTROLLER" %}
+    <form method="post" action="{% url 'examinations:publish_results' exam.pk %}">{% csrf_token %}<button class="btn btn-success btn-sm">Compute &amp; Publish Results</button></form>
+    {% endif %}
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Exam Schedule</h5>
+            {% for sc in schedules %}
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary border-opacity-25">
+                <div><strong>{{ sc.school_class.name }} - {{ sc.subject.name }}</strong><div class="small text-secondary">{{ sc.exam_date }}</div></div>
+                <a href="{% url 'examinations:marks_entry' sc.pk %}" class="btn btn-sm btn-outline-primary">Enter Marks</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Results &amp; Ranks</h5>
+            <table class="table table-sm">
+                <thead><tr><th>Rank</th><th>Student</th><th>%</th><th>Grade</th><th>PDF</th></tr></thead>
+                <tbody>
+                    {% for r in results %}
+                    <tr>
+                        <td>#{{ r.rank|default:"-" }}</td>
+                        <td>{{ r.student.user.get_full_name }}</td>
+                        <td>{{ r.percentage }}%</td>
+                        <td><span class="badge bg-info">{{ r.grade }}</span></td>
+                        <td><a href="{% url 'examinations:report_card_pdf' exam.pk r.student_id %}" class="btn btn-sm btn-outline-info">Report Card</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

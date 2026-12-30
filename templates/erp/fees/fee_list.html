@@ -1,0 +1,30 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Fees & Payments{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Fee Invoices &amp; Payments</h3>
+<div class="erp-card p-4">
+    <table class="table table-hover erp-datatable">
+        <thead><tr><th>Student</th><th>Installment</th><th>Due Date</th><th>Payable</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for f in invoices %}
+            <tr>
+                <td class="fw-semibold">{{ f.student.user.get_full_name }}</td>
+                <td>{{ f.installment_label }}</td>
+                <td>{{ f.due_date }}</td>
+                <td>₹{{ f.net_payable }}</td>
+                <td>₹{{ f.paid_amount }}</td>
+                <td class="fw-bold text-warning">₹{{ f.balance_due }}</td>
+                <td><span class="badge {% if f.status == 'PAID' %}bg-success{% else %}bg-warning{% endif %}">{{ f.get_status_display }}</span></td>
+                <td>
+                    {% if f.balance_due > 0 %}
+                    <a href="{% url 'payments:pay_fee' f.pk %}" class="btn btn-sm btn-primary">Pay</a>
+                    {% else %}
+                    <span class="text-success small">Settled</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

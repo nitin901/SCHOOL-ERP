@@ -1,0 +1,21 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Login & Security History{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Authentication &amp; Security Audit</h3>
+<div class="erp-card p-4">
+    <table class="table table-hover align-middle erp-datatable">
+        <thead><tr><th>Timestamp</th><th>Email</th><th>IP Address</th><th>Status</th><th>Reason</th></tr></thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+                <td>{{ log.email_attempted }}</td>
+                <td>{{ log.ip_address }}</td>
+                <td><span class="badge {% if log.success %}bg-success{% else %}bg-danger{% endif %}">{% if log.success %}Success{% else %}Failed{% endif %}</span></td>
+                <td>{{ log.failure_reason|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

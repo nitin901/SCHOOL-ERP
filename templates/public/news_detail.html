@@ -1,0 +1,15 @@
+{% extends "public/base_public.html" %}
+{% block title %}{{ article.title }} | {{ site_settings.school_name }}{% endblock %}
+{% block content %}
+<section class="py-5" style="padding-top: 120px !important;">
+    <div class="container">
+        <a href="{% url 'website_cms:news' %}" class="text-info text-decoration-none small mb-3 d-inline-block">&larr; Back to News</a>
+        <div class="spotlight-card p-4 p-lg-5">
+            <small class="text-warning">{{ article.published_date|date:"F d, Y" }}</small>
+            <h1 class="display-6 fw-bold text-white mt-2 mb-4">{{ article.title }}</h1>
+            <p class="lead text-info mb-4">{{ article.summary }}</p>
+            <div class="text-light opacity-75 lh-lg">{{ article.content|linebreaks }}</div>
+        </div>
+    </div>
+</section>
+{% endblock %}

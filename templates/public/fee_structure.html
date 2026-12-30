@@ -1,0 +1,32 @@
+{% extends "public/base_public.html" %}
+{% block title %}Fee Structure | {{ site_settings.school_name }}{% endblock %}
+{% block content %}
+<section class="py-5" style="padding-top: 120px !important;">
+    <div class="container">
+        <span class="section-pill mb-3">Transparent Pricing</span>
+        <h1 class="display-5 fw-bold text-white mb-4">Fee Structure</h1>
+        <div class="spotlight-card p-4">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0">
+                    <thead>
+                        <tr><th>Session</th><th>Class</th><th>Category</th><th>Frequency</th><th>Amount (INR)</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for s in structures %}
+                        <tr>
+                            <td>{{ s.session.name }}</td>
+                            <td class="fw-semibold">{{ s.school_class.name }}</td>
+                            <td>{{ s.category.name }}</td>
+                            <td><span class="badge bg-info bg-opacity-25 text-info">{{ s.get_frequency_display }}</span></td>
+                            <td class="fw-bold text-warning">₹{{ s.amount }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-secondary">Fee structure will be published shortly.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "public/base_public.html" %}
+{% block title %}Gallery | {{ site_settings.school_name }}{% endblock %}
+{% block content %}
+<section class="py-5" style="padding-top: 120px !important;">
+    <div class="container">
+        <span class="section-pill mb-3">Campus Life</span>
+        <h1 class="display-5 fw-bold text-white mb-4">Photo &amp; Video Gallery</h1>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a href="{% url 'website_cms:gallery' %}" class="btn btn-sm {% if not active_category %}btn-primary{% else %}btn-outline-light{% endif %}">All</a>
+            {% for cat in categories %}
+            <a href="?category={{ cat }}" class="btn btn-sm {% if active_category == cat %}btn-primary{% else %}btn-outline-light{% endif %}">{{ cat }}</a>
+            {% endfor %}
+        </div>
+        <div class="row g-4">
+            {% for item in items %}
+            <div class="col-md-4">
+                <div class="spotlight-card p-3 h-100">
+                    {% if item.image %}
+                    <div class="img-reveal mb-3"><img src="{{ item.image.url }}" class="img-fluid w-100" style="height:220px;object-fit:cover;" alt="{{ item.title }}"></div>
+                    {% else %}
+                    <div class="rounded-3 bg-primary bg-opacity-10 border border-primary border-opacity-25 d-flex align-items-center justify-content-center mb-3" style="height:180px;">
+                        <i data-lucide="image" class="text-info" style="width:42px;height:42px;"></i>
+                    </div>
+                    {% endif %}
+                    <span class="badge bg-info bg-opacity-25 text-info mb-2">{{ item.category }}</span>
+                    <h6 class="fw-bold text-white">{{ item.title }}</h6>
+                    <p class="small text-secondary mb-0">{{ item.caption }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

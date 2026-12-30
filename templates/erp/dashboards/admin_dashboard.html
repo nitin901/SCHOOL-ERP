@@ -1,0 +1,65 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Super Admin Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Executive School Overview</h3>
+        <small class="text-secondary">Real-time metrics across academics, attendance, finance &amp; operations</small>
+    </div>
+    <div class="d-flex gap-2 no-print">
+        <a href="{% url 'reports:export_financial_excel' %}" class="btn btn-sm btn-outline-success">Export Financial Excel</a>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">Print</button>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="erp-card p-3"><small class="text-secondary">Total Students</small><h3 class="fw-bold text-primary mb-0">{{ total_students }}</h3></div></div>
+    <div class="col-6 col-xl-3"><div class="erp-card p-3"><small class="text-secondary">Total Teachers</small><h3 class="fw-bold text-info mb-0">{{ total_teachers }}</h3></div></div>
+    <div class="col-6 col-xl-3"><div class="erp-card p-3"><small class="text-secondary">Staff &amp; Classes</small><h3 class="fw-bold mb-0">{{ total_employees }} / {{ total_classes }}</h3></div></div>
+    <div class="col-6 col-xl-3"><div class="erp-card p-3"><small class="text-secondary">New Admissions</small><h3 class="fw-bold text-warning mb-0">{{ new_admissions }}</h3></div></div>
+    <div class="col-6 col-xl-3"><div class="erp-card p-3"><small class="text-secondary">Today's Attendance</small><h3 class="fw-bold text-success mb-0">{{ att_today_present }} / {{ att_today_total }}</h3></div></div>
+    <div class="col-6 col-xl-3"><div class="erp-card p-3"><small class="text-secondary">Fee Collected</small><h3 class="fw-bold text-success mb-0">₹{{ fee_collected }}</h3></div></div>
+    <div class="col-6 col-xl-3"><div class="erp-card p-3"><small class="text-secondary">Pending Fees</small><h3 class="fw-bold text-danger mb-0">₹{{ pending_fees }}</h3></div></div>
+    <div class="col-6 col-xl-3"><div class="erp-card p-3"><small class="text-secondary">Monthly Revenue / Exp</small><h4 class="fw-bold mb-0">₹{{ monthly_revenue }} / ₹{{ total_expenses }}</h4></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="erp-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Revenue vs Expenses &amp; Exam Avg ({{ exam_avg_pct|floatformat:1 }}%)</h5>
+            <canvas id="adminOverviewChart" height="140"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="erp-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Recent Audit Activities</h5>
+            <ul class="list-group list-group-flush small">
+                {% for a in recent_activities %}
+                <li class="list-group-item bg-transparent px-0">
+                    <span class="badge bg-secondary me-1">{{ a.action }}</span>
+                    <strong>{{ a.module }}</strong>: {{ a.description|truncatewords:10 }}
+                    <div class="text-secondary" style="font-size:0.75rem;">{{ a.created_at|timesince }} ago</div>
+                </li>
+                {% empty %}<li class="list-group-item bg-transparent text-secondary">No recent activities.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+new Chart(document.getElementById('adminOverviewChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Fee Collected', 'Pending Fees', 'Monthly Revenue', 'Expenses'],
+        datasets: [{
+            label: 'INR (₹)',
+            data: [{{ fee_collected|default:0 }}, {{ pending_fees|default:0 }}, {{ monthly_revenue|default:0 }}, {{ total_expenses|default:0 }}],
+            backgroundColor: ['#10b981', '#ef4444', '#6366f1', '#f59e0b'],
+            borderRadius: 8
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

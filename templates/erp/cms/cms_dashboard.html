@@ -1,0 +1,43 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Website CMS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">School Website CMS</h3>
+    <div class="d-flex gap-2">
+        <a href="{% url 'reports:cms_page_create' %}" class="btn btn-sm btn-primary">+ New Page</a>
+        <a href="{% url 'reports:cms_news_create' %}" class="btn btn-sm btn-outline-info">+ Publish News</a>
+        <a href="{% url 'reports:cms_event_create' %}" class="btn btn-sm btn-outline-warning">+ Add Event</a>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Site Branding, Hero &amp; Principal Message</h5>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Save &amp; Publish to Website</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="erp-card p-4 mb-4">
+            <h5 class="fw-bold mb-3">CMS Pages</h5>
+            {% for p in pages %}
+            <div class="d-flex justify-content-between py-2 border-bottom border-secondary border-opacity-25">
+                <span>{{ p.title }} (<code>/{{ p.slug }}/</code>)</span>
+                <a href="{% url 'reports:cms_page_edit' p.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Recent Admission Enquiries</h5>
+            {% for e in enquiries %}
+            <div class="small py-1 border-bottom border-secondary border-opacity-25">
+                <strong>{{ e.student_name }}</strong> ({{ e.grade_applying }}) — {{ e.parent_name }} ({{ e.phone }})
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

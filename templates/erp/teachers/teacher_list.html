@@ -1,0 +1,31 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Teachers{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Faculty &amp; Teachers</h3>
+<div class="erp-card p-4">
+    <table class="table table-hover erp-datatable">
+        <thead><tr><th>Emp ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Class Teacher</th><th>Exp</th><th>Profile</th></tr></thead>
+        <tbody>
+            {% for t in teachers %}
+            <tr>
+                <td><code>{{ t.employee_id }}</code></td>
+                <td class="fw-semibold">{{ t.user.get_full_name }}</td>
+                <td>{{ t.department.name|default:"-" }}</td>
+                <td>{{ t.designation }}</td>
+                <td>{{ t.class_teacher_of|default:"-" }}</td>
+                <td>{{ t.experience_years }} yrs</td>
+                <td>
+                    {% if request.user.is_admin_role %}
+                    <a href="{% url 'accounts:user_edit' t.user_id %}" class="btn btn-sm btn-outline-primary">Profile</a>
+                    {% elif request.user.pk == t.user_id %}
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-sm btn-outline-info">My Profile</a>
+                    {% else %}
+                    <span class="text-secondary small">{{ t.user.email }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

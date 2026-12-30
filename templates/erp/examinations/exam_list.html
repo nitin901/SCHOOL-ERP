@@ -1,0 +1,22 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Examinations{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Examinations</h3>
+<div class="erp-card p-4">
+    <table class="table table-hover">
+        <thead><tr><th>Exam Name</th><th>Session</th><th>Type</th><th>Dates</th><th>Published</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for ex in exams %}
+            <tr>
+                <td class="fw-semibold">{{ ex.name }}</td>
+                <td>{{ ex.session.name }}</td>
+                <td>{{ ex.get_exam_type_display }}</td>
+                <td>{{ ex.start_date }} to {{ ex.end_date }}</td>
+                <td>{% if ex.is_published %}<span class="badge bg-success">Published</span>{% else %}<span class="badge bg-warning">Draft</span>{% endif %}</td>
+                <td><a href="{% url 'examinations:exam_detail' ex.pk %}" class="btn btn-sm btn-outline-primary">Manage / Results</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

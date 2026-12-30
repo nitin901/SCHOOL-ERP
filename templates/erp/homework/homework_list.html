@@ -1,0 +1,25 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Homework & Study Materials{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Homework &amp; Assignments</h3>
+{% if request.user.is_admin_role or request.user.role == "TEACHER" %}
+<div class="erp-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Assign Homework</h5>
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+        <div class="col-md-3"><select name="section" class="form-select">{% for s in sections %}<option value="{{ s.pk }}">{{ s }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><select name="subject" class="form-select">{% for sb in subjects %}<option value="{{ sb.pk }}">{{ sb.name }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><input type="text" name="title" class="form-control" placeholder="Title" required></div>
+        <div class="col-md-3"><input type="date" name="due_date" class="form-control" required></div>
+        <div class="col-12"><textarea name="description" class="form-control" rows="2" placeholder="Instructions" required></textarea></div>
+        <div class="col-12"><button type="submit" class="btn btn-primary btn-sm">Assign Homework</button></div>
+    </form>
+</div>
+{% endif %}
+<div class="erp-card p-4">
+    <table class="table table-hover">
+        <thead><tr><th>Title</th><th>Section</th><th>Subject</th><th>Due Date</th></tr></thead>
+        <tbody>{% for h in homeworks %}<tr><td class="fw-semibold">{{ h.title }}</td><td>{{ h.section }}</td><td>{{ h.subject.name }}</td><td>{{ h.due_date }}</td></tr>{% endfor %}</tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Library{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Library Catalog &amp; Book Circulation</h3>
+{% if borrowers %}
+<div class="erp-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Issue Book</h5>
+    <form method="post" action="{% url 'library:issue_book' %}" class="row g-2">
+        {% csrf_token %}
+        <div class="col-md-5"><select name="book_id" class="form-select">{% for b in books %}<option value="{{ b.pk }}">{{ b.title }} ({{ b.available_copies }} avail)</option>{% endfor %}</select></div>
+        <div class="col-md-5"><select name="borrower_id" class="form-select">{% for u in borrowers %}<option value="{{ u.pk }}">{{ u.get_full_name }} ({{ u.role }})</option>{% endfor %}</select></div>
+        <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Issue</button></div>
+    </form>
+</div>
+{% endif %}
+<div class="erp-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Book Inventory</h5>
+    <table class="table table-hover erp-datatable">
+        <thead><tr><th>ISBN</th><th>Title</th><th>Author</th><th>Available / Total</th></tr></thead>
+        <tbody>{% for b in books %}<tr><td><code>{{ b.isbn }}</code></td><td class="fw-semibold">{{ b.title }}</td><td>{{ b.author }}</td><td>{{ b.available_copies }} / {{ b.total_copies }}</td></tr>{% endfor %}</tbody>
+    </table>
+</div>
+<div class="erp-card p-4">
+    <h5 class="fw-bold mb-3">Issued Books</h5>
+    <table class="table table-sm">
+        <thead><tr><th>Book</th><th>Borrower</th><th>Due Date</th><th>Status</th><th>Fine</th><th>Action</th></tr></thead>
+        <tbody>
+            {% for i in issues %}
+            <tr>
+                <td>{{ i.book.title }}</td><td>{{ i.borrower.get_full_name }}</td><td>{{ i.due_date }}</td>
+                <td><span class="badge bg-info">{{ i.status }}</span></td><td>₹{{ i.fine_amount }}</td>
+                <td>{% if i.status == "ISSUED" and borrowers %}<form method="post" action="{% url 'library:return_book' i.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-success">Return</button></form>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

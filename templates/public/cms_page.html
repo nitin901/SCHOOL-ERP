@@ -1,0 +1,14 @@
+{% extends "public/base_public.html" %}
+{% block title %}{{ page.title }} | {{ site_settings.school_name }}{% endblock %}
+{% block content %}
+<section class="py-5" style="padding-top: 120px !important;">
+    <div class="container">
+        <span class="section-pill mb-3">{{ site_settings.school_name }}</span>
+        <h1 class="display-5 fw-bold text-white mb-3">{{ page.title }}</h1>
+        {% if page.subtitle %}<p class="lead text-info mb-4">{{ page.subtitle }}</p>{% endif %}
+        <div class="spotlight-card p-4 p-lg-5">
+            <div class="text-light opacity-75 lh-lg">{{ page.content|linebreaks }}</div>
+        </div>
+    </div>
+</section>
+{% endblock %}

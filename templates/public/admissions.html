@@ -1,0 +1,17 @@
+{% extends "public/base_public.html" %}
+{% block title %}Admissions | {{ site_settings.school_name }}{% endblock %}
+{% block content %}
+<section class="py-5" style="padding-top: 120px !important;">
+    <div class="container">
+        <div class="spotlight-card p-4 p-lg-5">
+            <span class="section-pill mb-3">Admissions</span>
+            <h1 class="display-5 fw-bold text-white mb-3">{{ site.admission_status_text }}</h1>
+            <p class="text-secondary lh-lg mb-4">We welcome applications from curious, motivated learners across Grades 1 to 12. Our transparent, merit-and-interaction-based admission process ensures the right fit for every student.</p>
+            <div class="d-flex gap-3">
+                <a href="{% url 'website_cms:online_admission' %}" class="btn-magnetic">Apply Online Now</a>
+                <a href="{% url 'website_cms:fee_structure' %}" class="btn-outline-glass">View Fee Structure</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

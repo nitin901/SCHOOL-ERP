@@ -1,0 +1,16 @@
+# Named Cloudflare Tunnel configuration (/etc/cloudflared/config.yml)
+# Never commit real tunnel credentials JSON or TUNNEL_TOKEN to Git.
+tunnel: <YOUR-NAMED-TUNNEL-UUID>
+credentials-file: /etc/cloudflared/<YOUR-NAMED-TUNNEL-UUID>.json
+
+metrics: 127.0.0.1:2000
+
+ingress:
+  - hostname: erp.yourschool.edu
+    service: http://127.0.0.1:80
+    originRequest:
+      noTLSVerify: false
+      connectTimeout: 30s
+  - hostname: www.yourschool.edu
+    service: http://127.0.0.1:80
+  - service: http_status:404

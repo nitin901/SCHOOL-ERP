@@ -1,0 +1,28 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Teacher Workspace</h3>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="erp-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Assigned Classes &amp; Subjects</h5>
+            {% for alloc in allocations %}
+            <div class="d-flex justify-content-between py-2 border-bottom border-secondary border-opacity-25">
+                <span>{{ alloc.section }} — <strong>{{ alloc.subject.name }}</strong></span>
+                <a href="{% url 'attendance:mark_attendance' alloc.section.pk %}" class="btn btn-sm btn-outline-primary">Mark Attendance</a>
+            </div>
+            {% empty %}<p class="text-secondary small">No subject allocations yet.</p>{% endfor %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="erp-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Daily Timetable</h5>
+            {% for t in timetable %}
+            <div class="py-2 border-bottom border-secondary border-opacity-25 small">
+                <strong>{{ t.get_day_of_week_display }} {{ t.time_slot.name }}</strong>: {{ t.subject.name }} ({{ t.section }}) — Room {{ t.room_number }}
+            </div>
+            {% empty %}<p class="text-secondary small">No timetable entries.</p>{% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "public/base_public.html" %}
+{% block title %}ERP Login | {{ site_settings.school_name }}{% endblock %}
+{% block content %}
+<section class="py-5" style="padding-top: 130px !important; min-height: 85vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="spotlight-card p-4 p-lg-5">
+                    <span class="section-pill mb-3">Secure ERP Access</span>
+                    <h2 class="fw-bold text-white mb-2">Sign In to School ERP</h2>
+                    <p class="small text-secondary mb-4">Protected by account lockout, audit logging, and optional 2FA.</p>
+                    <form method="post" class="d-flex flex-column gap-3">
+                        {% csrf_token %}
+                        <div>
+                            <label class="form-label small text-light">Email Address</label>
+                            {{ form.email }}
+                        </div>
+                        <div>
+                            <label class="form-label small text-light">Password</label>
+                            {{ form.password }}
+                        </div>
+                        <div>
+                            <label class="form-label small text-light">2FA Code (Optional)</label>
+                            {{ form.totp_code }}
+                        </div>
+                        <button type="submit" class="btn-magnetic justify-content-center mt-2">Sign In</button>
+                    </form>
+                    <div class="mt-3 text-center">
+                        <a href="{% url 'accounts:password_reset' %}" class="small text-info text-decoration-none">Forgot password?</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

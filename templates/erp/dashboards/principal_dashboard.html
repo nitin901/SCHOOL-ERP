@@ -1,0 +1,33 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Principal Dashboard{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Principal's Academic &amp; Governance Dashboard</h3>
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="erp-card p-3"><small class="text-secondary">Active Students</small><h3 class="fw-bold">{{ total_students }}</h3></div></div>
+    <div class="col-md-3"><div class="erp-card p-3"><small class="text-secondary">Faculty Strength</small><h3 class="fw-bold">{{ total_teachers }}</h3></div></div>
+    <div class="col-md-3"><div class="erp-card p-3"><small class="text-secondary">Attendance Today</small><h3 class="fw-bold text-success">{{ attendance_present }}/{{ attendance_total }}</h3></div></div>
+    <div class="col-md-3"><div class="erp-card p-3"><small class="text-secondary">Exam Avg Score</small><h3 class="fw-bold text-info">{{ exam_avg_pct|floatformat:1 }}%</h3></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Pending Leave Approvals ({{ pending_leaves.count }})</h5>
+            {% for lv in pending_leaves %}
+            <div class="border-bottom border-secondary border-opacity-25 py-2 d-flex justify-content-between align-items-center">
+                <div><strong>{{ lv.teacher.user.get_full_name }}</strong><div class="small text-secondary">{{ lv.start_date }} to {{ lv.end_date }} — {{ lv.reason|truncatewords:8 }}</div></div>
+                <div class="d-flex gap-1">
+                    <form method="post" action="{% url 'teachers:leave_action' lv.pk 'APPROVED' %}">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>
+                    <form method="post" action="{% url 'teachers:leave_action' lv.pk 'REJECTED' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Reject</button></form>
+                </div>
+            </div>
+            {% empty %}<p class="text-secondary small mb-0">No pending leave requests.</p>{% endfor %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">School Announcements</h5>
+            {% for a in announcements %}<div class="mb-2"><strong>{{ a.title }}</strong><div class="small text-secondary">{{ a.message|truncatewords:14 }}</div></div>{% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

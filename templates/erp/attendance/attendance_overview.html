@@ -1,0 +1,34 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Attendance Management ({{ today }})</h3>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Mark Attendance by Section</h5>
+            {% for s in sections %}
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary border-opacity-25">
+                <span>{{ s }}</span>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'students:student_list' %}?section={{ s.pk }}" class="btn btn-sm btn-outline-info">Profiles</a>
+                    <a href="{% url 'attendance:mark_attendance' s.pk %}" class="btn btn-sm btn-primary">Mark</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="erp-card p-4">
+            <h5 class="fw-bold mb-3">Today's Attendance Log</h5>
+            <table class="table table-hover">
+                <thead><tr><th>Student</th><th>Section</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for r in recent %}
+                    <tr><td>{{ r.student.user.get_full_name }}</td><td>{{ r.section }}</td><td><span class="badge bg-info">{{ r.get_status_display }}</span></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

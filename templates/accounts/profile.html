@@ -1,0 +1,49 @@
+{% extends "erp/base_erp.html" %}
+{% block title %}Profile & Security{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">My Profile &amp; Security</h3>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="erp-card p-4">
+            <h5 class="fw-semibold mb-3">Account Details</h5>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Save Profile</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="erp-card p-4 mb-4">
+            <h5 class="fw-semibold mb-2">Two-Factor Authentication (TOTP)</h5>
+            {% if request.user.is_2fa_enabled %}
+                <p class="text-success small">2FA is currently <strong>ENABLED</strong> on your account.</p>
+                <form method="post" action="{% url 'accounts:toggle_2fa' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="disable">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Disable 2FA</button>
+                </form>
+            {% else %}
+                <p class="small text-secondary">Add this secret key to Google Authenticator / Authy: <code>{{ request.user.totp_secret }}</code></p>
+                <form method="post" action="{% url 'accounts:toggle_2fa' %}" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="enable">
+                    <input type="text" name="totp_code" class="form-control form-control-sm" placeholder="Enter 6-digit code" required>
+                    <button type="submit" class="btn btn-success btn-sm">Verify &amp; Enable</button>
+                </form>
+            {% endif %}
+        </div>
+        <div class="erp-card p-4">
+            <h5 class="fw-semibold mb-3">Recent Login History</h5>
+            <ul class="list-group list-group-flush small">
+                {% for h in login_history %}
+                <li class="list-group-item bg-transparent d-flex justify-content-between">
+                    <span>{{ h.timestamp|date:"M d, H:i" }} • {{ h.ip_address }}</span>
+                    <span class="badge {% if h.success %}bg-success{% else %}bg-danger{% endif %}">{% if h.success %}Success{% else %}Failed{% endif %}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

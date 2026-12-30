@@ -1,0 +1,12 @@
+{
+    "name": "Aurelia School ERP (Django)",
+    "image": "mcr.microsoft.com/devcontainers/python:3.12",
+    "forwardPorts": [8000],
+    "portsAttributes": {
+        "8000": {
+            "label": "School ERP & Website",
+            "onAutoForward": "openBrowser"
+        }
+    },
+    "postCreateCommand": "pip install --no-cache-dir -r requirements/base.txt && python manage.py migrate && python manage.py seed_school_erp"
+}
