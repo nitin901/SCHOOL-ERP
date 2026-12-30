@@ -17,6 +17,15 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 
 # Static files with WhiteNoise
+import os
+if not STATIC_ROOT.exists():  # noqa: F405
+    STATIC_ROOT = BASE_DIR / ".tmp_staticfiles"  # noqa: F405
+    try:
+        os.makedirs(STATIC_ROOT, exist_ok=True)
+    except OSError:
+        STATIC_ROOT = "/tmp/staticfiles"
+        os.makedirs(STATIC_ROOT, exist_ok=True)
+
 WHITENOISE_USE_FINDERS = True
 STORAGES = {
     "default": {
